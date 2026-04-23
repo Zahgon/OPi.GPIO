@@ -425,7 +425,7 @@ def getmode():
     :returns: :py:attr:`GPIO.BOARD`, :py:attr:`GPIO.BCM`, :py:attr:`GPIO.SUNXI`
         or :py:attr:`None` if not set.
     """
-    return _mode
+    pass
 
 
 def setmode(mode):
@@ -436,18 +436,11 @@ def setmode(mode):
         :py:attr:`GPIO.SUNXI`, or a `dict` or `object` representing a custom
         pin mapping.
     """
-    if hasattr(mode, "__getitem__"):
-        set_custom_pin_mappings(mode)
-        mode = CUSTOM
-
-    assert mode in [BCM, BOARD, SUNXI, CUSTOM]
-    global _mode
-    _mode = mode
+    pass
 
 
 def setwarnings(enabled):
-    global _gpio_warnings
-    _gpio_warnings = enabled
+    pass
 
 
 def setup(channel, direction, initial=None, pull_up_down=None):
@@ -494,43 +487,7 @@ def setup(channel, direction, initial=None, pull_up_down=None):
                               #   chan_list = (11,12)
        GPIO.setup(chan_list, GPIO.OUT)
     """
-    if _mode is None:
-        raise RuntimeError("Mode has not been set")
-
-    if pull_up_down is not None:
-        if _gpio_warnings:
-            warnings.warn(
-                "Pull up/down setting are not (yet) fully supported, continuing anyway. Use GPIO.setwarnings(False) to disable warnings.",
-                stacklevel=2,
-            )
-
-    if isinstance(channel, list):
-        for ch in channel:
-            setup(ch, direction, initial)
-    else:
-        if channel in _exports:
-            raise RuntimeError("Channel {0} is already configured".format(channel))
-        pin = get_gpio_pin(_mode, channel)
-        try:
-            sysfs.export(pin)
-        except (OSError, IOError) as e:
-            if e.errno == 16:  # Device or resource busy
-                if _gpio_warnings:
-                    warnings.warn(
-                        "Channel {0} is already in use, continuing anyway. Use GPIO.setwarnings(False) to disable warnings.".format(
-                            channel
-                        ),
-                        stacklevel=2,
-                    )
-                sysfs.unexport(pin)
-                sysfs.export(pin)
-            else:
-                raise e
-
-        sysfs.direction(pin, direction)
-        _exports[channel] = direction
-        if direction == OUT and initial is not None:
-            sysfs.output(pin, initial)
+    pass
 
 
 def input(channel):
@@ -591,11 +548,7 @@ def setled(led, state):
        GPIO.led(leds_list, GPIO.HIGH)                  # sets both LEDs ON
        GPIO.led(leds_list, (GPIO.HIGH, GPIO.LOW))      # sets first LED ON and second LED OFF
     """
-    if isinstance(led, list):
-        for led_item in led:
-            setled(led_item, state)
-    else:
-        return sysfs.setled(led, state)
+    pass
 
 
 def wait_for_edge(channel, trigger, timeout=-1):
@@ -633,10 +586,7 @@ def wait_for_edge(channel, trigger, timeout=-1):
        else:
            print('Edge detected on channel', channel)
     """
-    _check_configured(channel, direction=IN)
-    pin = get_gpio_pin(_mode, channel)
-    if event.blocking_wait_for_edge(pin, trigger, timeout) is not None:
-        return channel
+    pass
 
 
 def add_event_detect(channel, trigger, callback=None, bouncetime=None):
@@ -661,17 +611,7 @@ def add_event_detect(channel, trigger, callback=None, bouncetime=None):
        if GPIO.event_detected(channel):
            print('Button pressed')
     """
-    _check_configured(channel, direction=IN)
-
-    if bouncetime is not None:
-        if _gpio_warnings:
-            warnings.warn(
-                "bouncetime is not (yet) fully supported, continuing anyway. Use GPIO.setwarnings(False) to disable warnings.",
-                stacklevel=2,
-            )
-
-    pin = get_gpio_pin(_mode, channel)
-    event.add_edge_detect(pin, trigger, __wrap(callback, channel))
+    pass
 
 
 def remove_event_detect(channel):
@@ -679,9 +619,7 @@ def remove_event_detect(channel):
     :param channel: the channel based on the numbering system you have specified
         (:py:attr:`GPIO.BOARD`, :py:attr:`GPIO.BCM` or :py:attr:`GPIO.SUNXI`).
     """
-    _check_configured(channel, direction=IN)
-    pin = get_gpio_pin(_mode, channel)
-    event.remove_edge_detect(pin)
+    pass
 
 
 def add_event_callback(channel, callback, bouncetime=None):
@@ -691,17 +629,7 @@ def add_event_callback(channel, callback, bouncetime=None):
     :param callback: TODO
     :param bouncetime: (optional) TODO
     """
-    _check_configured(channel, direction=IN)
-
-    if bouncetime is not None:
-        if _gpio_warnings:
-            warnings.warn(
-                "bouncetime is not (yet) fully supported, continuing anyway. Use GPIO.setwarnings(False) to disable warnings.",
-                stacklevel=2,
-            )
-
-    pin = get_gpio_pin(_mode, channel)
-    event.add_edge_callback(pin, __wrap(callback, channel))
+    pass
 
 
 def event_detected(channel):
@@ -726,14 +654,11 @@ def event_detected(channel):
         (:py:attr:`GPIO.BOARD`, :py:attr:`GPIO.BCM` or :py:attr:`GPIO.SUNXI`).
     :returns: :py:attr:`True` if an edge event was detected, else :py:attr:`False`.
     """
-    _check_configured(channel, direction=IN)
-    pin = get_gpio_pin(_mode, channel)
-    return event.edge_detected(pin)
+    pass
 
 
 def __wrap(callback, channel):
-    if callback is not None:
-        return lambda _: callback(channel)
+    pass
 
 
 def cleanup(channel=None):
@@ -761,20 +686,7 @@ def cleanup(channel=None):
        GPIO.cleanup( (channel1, channel2) )
        GPIO.cleanup( [channel1, channel2] )
     """
-    if channel is None:
-        cleanup(list(_exports.keys()))
-        setwarnings(True)
-        global _mode
-        _mode = None
-    elif isinstance(channel, list):
-        for ch in channel:
-            cleanup(ch)
-    else:
-        _check_configured(channel)
-        pin = get_gpio_pin(_mode, channel)
-        event.cleanup(pin)
-        sysfs.unexport(pin)
-        del _exports[channel]
+    pass
 
 
 class PWM:
@@ -838,17 +750,13 @@ class PWM:
         """
         Start PWM Signal.
         """
-        return sysfs.PWM_Duty_Cycle_Percent(
-            self.chip, self.pin, self.duty_cycle_percent
-        )  # duty cycle controls the on-off
+        pass
 
     def stop_pwm(self):  # turn on pwm by setting the duty cycle to 0
         """
         Stop PWM Signal.
         """
-        return sysfs.PWM_Duty_Cycle_Percent(
-            self.chip, self.pin, 0
-        )  # duty cycle at 0 is the equivilant of off
+        pass
 
     def change_frequency(self, new_frequency):
         # Order of operations:
@@ -864,23 +772,7 @@ class PWM:
 
         :param new_frequency: the new PWM frequency.
         """
-
-        pwm_period = (1 / new_frequency) * 1e9
-        pwm_period = int(round(pwm_period, 0))
-        duty_cycle = (self.duty_cycle_percent / 100) * pwm_period
-        duty_cycle = int(round(duty_cycle, 0))
-
-        old_pwm_period = int(round((1 / self.frequency) * 1e9, 0))
-
-        if pwm_period > old_pwm_period:  # if increasing
-            sysfs.PWM_Period(self.chip, self.pin, pwm_period)  # update the pwm period
-            sysfs.PWM_Duty_Cycle(self.chip, self.pin, duty_cycle)  # update duty cycle
-
-        else:
-            sysfs.PWM_Duty_Cycle(self.chip, self.pin, duty_cycle)  # update duty cycle
-            sysfs.PWM_Period(self.chip, self.pin, pwm_period)  # update pwm freq
-
-        self.frequency = new_frequency  # update the frequency
+        pass
 
     def duty_cycle(self, duty_cycle_percent):  # in percentage (0-100)
         """
@@ -888,29 +780,16 @@ class PWM:
 
         :param duty_cycle_percent: the new PWM duty cycle as a percentage.
         """
-
-        if 0 <= duty_cycle_percent <= 100:
-            self.duty_cycle_percent = duty_cycle_percent
-            return sysfs.PWM_Duty_Cycle_Percent(
-                self.chip, self.pin, self.duty_cycle_percent
-            )
-        else:
-            raise Exception(
-                "Duty cycle must br between 0 and 100. Current value: {0} is out of bounds".format(
-                    duty_cycle_percent
-                )
-            )
+        pass
 
     def pwm_polarity(self):  # invert the polarity of the pwm
         """
         Invert the signal.
         """
-        sysfs.PWM_Disable(self.chip, self.pin)
-        sysfs.PWM_Polarity(self.chip, self.pin, invert=not (self.invert_polarity))
-        sysfs.PWM_Enable(self.chip, self.pin)
+        pass
 
     def pwm_close(self):
         """
         remove the object from the system.
         """
-        sysfs.PWM_Unexport(self.chip, self.pin)
+        pass
